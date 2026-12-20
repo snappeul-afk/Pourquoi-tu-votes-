@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pourquoi tu votes — Observatoire citoyen des votes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        /* Liseré tricolore sobre inspiré de la charte de l'État */
+        .republic-stripe {
+            height: 4px;
+            background: linear-gradient(90deg, #000091 0%, #000091 33.33%, #ffffff 33.33%, #ffffff 66.66%, #E1000F 66.66%, #E1000F 100%);
+        }
+        .bar-transition {
+            transition: width 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Liseré tricolore discret -->
+    <div class="republic-stripe w-full"></div>
+
+    <!-- En-tête principal -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-4 gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-10 rounded-xl bg-[#000091] text-white flex items-center justify-center font-extrabold text-sm tracking-tight shadow-sm shrink-0">
+                        PV
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xl font-extrabold tracking-tight text-[#000091]">Pourquoi tu votes</span>
+                            <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 rounded-full border border-slate-200">
+                                Open Data Officiel
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500">Observatoire citoyen des votes & écarts discours / actes</p>
+                    </div>
+                </div>
+
+                <!-- Navigation par onglets -->
+                <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl self-start sm:self-auto">
+                    <button id="tab-btn-overview" onclick="switchTab('overview')" class="px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-[#000091] shadow-sm">
+                        Hémicycles & Scrutins
+                    </button>
+                    <button id="tab-btn-reps" onclick="switchTab('reps')" class="px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                        Explorer par élu / groupe
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenu principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- VUE 1 : Hémicycles & Derniers grands votes -->
+        <section id="view-overview" class="space-y-10">
+            <!-- Bandeau d'introduction -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-[#000091] text-xs font-bold mb-3 border border-blue-100">
+                        <span class="w-2 h-2 rounded-full bg-[#E1000F]"></span>
+                        Données publiques vérifiables — AN, Sénat, Parlement européen
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                        État des forces, grands scrutins & écarts discours / votes
+                    </h1>
+                    <p class="mt-1.5 text-slate-600 max-w-2xl text-sm sm:text-base">
+                        Visualisez la répartition des sièges dans les trois assemblées et confrontez les prises de position publiques des élus à la réalité de leurs votes officiels.
+                    </p>
+                </div>
+                <div class="flex flex-col gap-2 shrink-0">
+                    <a href="https://www.data.gouv.fr/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#000091] text-white text-sm font-semibold hover:bg-blue-900 transition-colors shadow-sm">
+                        Accéder à data.gouv.fr ↗
+                    </a>
+                    <span class="text-[11px] text-center text-slate-400">Synchronisation JSON / GitHub Pages</span>
+                </div>
+            </div>
+
+            <!-- Compteur dynamique des élus référencés -->
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-slate-200 px-5 py-3.5 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <span class="inline-flex items-center justify-center w-10 h-9 rounded-xl bg-[#000091]/10 text-[#000091] font-extrabold text-sm" id="hero-reps-count">239</span>
+                    <div class="text-sm font-semibold text-slate-800">
+                        élus référencés et consultables <span class="text-slate-500 font-normal">(députés, sénateurs et eurodéputés)</span>
+                    </div>
+                </div>
+                <button onclick="switchTab('reps')" class="text-xs font-bold text-[#000091] hover:underline">
+                    Explorer les fiches →
+                </button>
+            </div>
+
+            <!-- 3 Hémicycles -->
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg font-extrabold text-slate-900">État des forces politiques</h2>
+                    <span class="text-xs text-slate-500">Survolez une section pour voir les sièges</span>
+                </div>
+                <div id="assemblies-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-6"></div>
+            </div>
+
+            <!-- Filtres et flux des derniers grands votes -->
+            <div class="space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-slate-900">Derniers grands scrutins</h2>
+                        <p class="text-sm text-slate-500">Résultats par force politique et alertes sur les dissonances discours / votes.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="filter-assembly" onchange="renderVotes()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#000091]">
+                            <option value="ALL">Toutes les assemblées</option>
+                            <option value="AN">Assemblée nationale</option>
+                            <option value="SENAT">Sénat</option>
+                            <option value="PE">Parlement européen</option>
+                        </select>
+                        <select id="filter-theme" onchange="renderVotes()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#000091]">
+                            <option value="ALL">Toutes les thématiques</option>
+                            <option value="Économie/Social">Économie & Social</option>
+                            <option value="Écologie">Écologie & Énergie</option>
+                            <option value="Société">Société & Institutions</option>
+                            <option value="Europe/Défense">Europe & International</option>
+                        </select>
+                        <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-amber-200 bg-amber-50 text-xs font-bold text-amber-900 cursor-pointer hover:bg-amber-100 transition-colors">
+                            <input type="checkbox" id="filter-vote-dissonance" onchange="renderVotes()" class="accent-amber-600 rounded">
+                            <span>⚠ Écarts uniquement</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div id="votes-list" class="grid grid-cols-1 gap-5"></div>
+            </div>
+        </section>
+
+        <!-- VUE 2 : Explorer par élu / groupe -->
+        <section id="view-reps" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-900">Explorer les votes par élu et force politique</h2>
+                    <p class="text-sm text-slate-500 mt-1">Recherchez un député, sénateur ou eurodéputé pour consulter ses derniers votes, son alignement et ses éventuels écarts discours / actes.</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <input type="text" id="search-rep" oninput="renderReps()" placeholder="Rechercher un nom (ex: Sarah Knafo, Panot, Bardella...)" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#000091]">
+                    <select id="filter-rep-group" onchange="renderReps()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#000091]">
+                        <option value="ALL">Toutes les forces politiques</option>
+                        <option value="LFI">LFI (La France insoumise)</option>
+                        <option value="RN">RN (Rassemblement National)</option>
+                        <option value="Reconquête">Reconquête</option>
+                        <option value="LR">LR (Les Républicains)</option>
+                        <option value="PS">PS (Parti Socialiste)</option>
+                        <option value="Renaissance">Renaissance / Ensemble</option>
+                        <option value="Écologistes">Écologistes</option>
+                    </select>
+                    <select id="filter-rep-assembly" onchange="renderReps()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#000091]">
+                        <option value="ALL">Toutes les assemblées</option>
+                        <option value="AN">Assemblée nationale</option>
+                        <option value="SENAT">Sénat</option>
+                        <option value="PE">Parlement européen</option>
+                    </select>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <label class="inline-flex items-center gap-2 text-xs font-bold text-amber-900 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl cursor-pointer hover:bg-amber-100 transition-colors">
+                        <input type="checkbox" id="filter-rep-dissonance" onchange="renderReps()" class="accent-amber-600 rounded">
+                        <span>⚠ Afficher uniquement les élus avec un écart discours / vote</span>
+                    </label>
+                    <span id="reps-count" class="text-xs text-slate-500 font-medium"></span>
+                </div>
+            </div>
+
+            <div id="reps-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </section>
+
+    </main>
+
+    <!-- Pied de page avec sources officielles -->
+    <footer class="bg-white border-t border-slate-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <div>
+                <strong class="text-[#000091]">Pourquoi tu votes</strong> — Projet citoyen indépendant. Les données affichées incluent des liens directs vers les portails officiels.
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-4">
+                <a href="https://www.assemblee-nationale.fr/dyn/17/scrutins" target="_blank" rel="noopener noreferrer" class="hover:text-[#000091] underline">Assemblée nationale</a>
+                <a href="https://www.senat.fr/scrutin-public/" target="_blank" rel="noopener noreferrer" class="hover:text-[#000091] underline">Sénat</a>
+                <a href="https://www.europarl.europa.eu/plenary/fr/votes.html" target="_blank" rel="noopener noreferrer" class="hover:text-[#000091] underline">Parlement européen</a>
+                <a href="https://www.data.gouv.fr/" target="_blank" rel="noopener noreferrer" class="hover:text-[#000091] underline">data.gouv.fr</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modale de détail (Scrutin ou Élu) -->
+    <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4" onclick="closeModalOnBackdrop(event)">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
+            <div class="sticky top-0 bg-white border-b border-slate-100 px-6 py-4 flex items-center justify-between z-10">
+                <h3 id="modal-title" class="text-lg font-extrabold text-slate-900 pr-4">Détail</h3>
+                <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold shrink-0">✕</button>
+            </div>
+            <div id="modal-body" class="p-6 space-y-5"></div>
+        </div>
+    </div>
+
+    <script>
+        // Typologie logique des écarts discours / vote
+        const DISSONANCE_TYPES = {
+            DIRECT: { label: 'Contradiction directe', badgeClass: 'bg-rose-100 text-rose-800 border-rose-200' },
+            ABSTENTION: { label: 'Abstention / Esquive', badgeClass: 'bg-amber-100 text-amber-900 border-amber-200' },
+            METHODE: { label: 'Divergence de méthode', badgeClass: 'bg-blue-100 text-blue-800 border-blue-200' },
+            REVIREMENT: { label: 'Évolution / Revirement', badgeClass: 'bg-purple-100 text-purple-800 border-purple-200' }
+        };
+
+        // Palette de couleurs par force politique
+        const GROUP_COLORS = {
+            'LFI': '#C92026',
+            'PS': '#FF8080',
+            'Écologistes': '#22A85A',
+            'Renaissance': '#E69F00',
+            'LR': '#0066CC',
+            'RN': '#0D378A',
+            'Reconquête': '#1B1F3B',
+            'Autres': '#94A3B8'
+        };
+
+        // Données des 3 assemblées
+        const ASSEMBLIES_DATA = [
+            {
+                id: 'AN',
+                name: 'Assemblée nationale',
+                total: 577,
+                sourceUrl: 'https://www.assemblee-nationale.fr/dyn/17/scrutins',
+                groups: [
+                    { name: 'LFI', seats: 72, color: GROUP_COLORS['LFI'] },
+                    { name: 'PS', seats: 66, color: GROUP_COLORS['PS'] },
+                    { name: 'Écologistes', seats: 38, color: GROUP_COLORS['Écologistes'] },
+                    { name: 'Renaissance', seats: 99, color: GROUP_COLORS['Renaissance'] },
+                    { name: 'LR', seats: 47, color: GROUP_COLORS['LR'] },
+                    { name: 'RN', seats: 126, color: GROUP_COLORS['RN'] },
+                    { name: 'Autres', seats: 129, color: GROUP_COLORS['Autres'] }
+                ]
+            },
+            {
+                id: 'SENAT',
+                name: 'Sénat',
+                total: 348,
+                sourceUrl: 'https://www.senat.fr/scrutin-public/',
+                groups: [
+                    { name: 'PS', seats: 65, color: GROUP_COLORS['PS'] },
+                    { name: 'Écologistes', seats: 16, color: GROUP_COLORS['Écologistes'] },
+                    { name: 'Renaissance', seats: 22, color: GROUP_COLORS['Renaissance'] },
+                    { name: 'LR', seats: 132, color: GROUP_COLORS['LR'] },
+                    { name: 'RN', seats: 3, color: GROUP_COLORS['RN'] },
+                    { name: 'Autres', seats: 110, color: GROUP_COLORS['Autres'] }
+                ]
+            },
+            {
+                id: 'PE',
+                name: 'Parlement européen (France)',
+                total: 81,
+                sourceUrl: 'https://www.europarl.europa.eu/plenary/fr/votes.html',
+                groups: [
+                    { name: 'LFI', seats: 9, color: GROUP_COLORS['LFI'] },
+                    { name: 'PS', seats: 13, color: GROUP_COLORS['PS'] },
+                    { name: 'Écologistes', seats: 5, color: GROUP_COLORS['Écologistes'] },
+                    { name: 'Renaissance', seats: 13, color: GROUP_COLORS['Renaissance'] },
+                    { name: 'LR', seats: 6, color: GROUP_COLORS['LR'] },
+                    { name: 'RN', seats: 30, color: GROUP_COLORS['RN'] },
+                    { name: 'Reconquête', seats: 5, color: GROUP_COLORS['Reconquête'] }
+                ]
+            }
+        ];
+
+        // Données des grands scrutins
+        const VOTES_DATA = [
+            {
+                id: 'v6',
+                assembly: 'PE',
+                theme: 'Europe/Défense',
+                date: '14 nov. 2026',
+                sourceUrl: 'https://www.europarl.europa.eu/plenary/fr/votes.html',
+                sourceLabel: 'Votes officiels Parlement européen',
+                title: 'Résolution sur la protection des chrétiens et minorités au Proche-Orient',
+                summary: 'Condamne les violences visant les communautés chrétiennes et demande un renforcement de la protection internationale.',
+                details: 'Résolution d\'urgence débattue à Strasbourg. Ce texte appelle à des sanctions ciblées contre les auteurs de violences et à un soutien humanitaire renforcé pour les communautés chrétiennes et minorités vulnérables.',
+                dissonanceNote: 'Écart discours / vote relevé (ABSTENTION) : Sarah Knafo (Reconquête), qui affirme défendre les chrétiens d\'Orient dans ses interventions publiques, a voté Abstention sur cette résolution.',
+                result: 'Adopté',
+                totals: { pour: 61, contre: 4, abst: 16 },
+                byGroup: [
+                    { group: 'PS', position: 'Pour' },
+                    { group: 'Écologistes', position: 'Pour' },
+                    { group: 'Renaissance', position: 'Pour' },
+                    { group: 'LR', position: 'Pour' },
+                    { group: 'LFI', position: 'Abstention' },
+                    { group: 'RN', position: 'Pour' },
+                    { group: 'Reconquête', position: 'Abstention' }
+                ]
+            },
+            {
+                id: 'v1',
+                assembly: 'AN',
+                theme: 'Économie/Social',
+                date: '28 oct. 2026',
+                sourceUrl: 'https://www.assemblee-nationale.fr/dyn/17/scrutins',
+                sourceLabel: 'Scrutin public Assemblée nationale',
+                title: 'Taxation des superprofits et contribution exceptionnelle',
+                summary: 'Amendement visant à instaurer une contribution temporaire sur les bénéfices exceptionnels des grandes entreprises énergétiques.',
+                details: 'Débattu dans le cadre du projet de loi de finances. Les oppositions de gauche défendaient la justice fiscale tandis que la majorité et la droite craignaient une perte d\'attractivité économique.',
+                dissonanceNote: 'Écart discours / vote relevé (ABSTENTION) : le RN, qui met régulièrement en avant le pouvoir d\'achat et la lutte contre la vie chère, s\'est abstenu sur cet amendement fiscal.',
+                result: 'Rejeté',
+                totals: { pour: 215, contre: 289, abst: 42 },
+                byGroup: [
+                    { group: 'LFI', position: 'Pour' },
+                    { group: 'PS', position: 'Pour' },
+                    { group: 'Écologistes', position: 'Pour' },
+                    { group: 'Renaissance', position: 'Contre' },
+                    { group: 'LR', position: 'Contre' },
+                    { group: 'RN', position: 'Abstention' }
+                ]
+            },
+            {
+                id: 'v2',
+                assembly: 'PE',
+                theme: 'Écologie',
+                date: '19 oct. 2026',
+                sourceUrl: 'https://www.europarl.europa.eu/plenary/fr/votes.html',
+                sourceLabel: 'Votes officiels Parlement européen',
+                title: 'Objectif européen de décarbonation -60% d\'ici 2035',
+                summary: 'Vote final sur la révision de la trajectoire climatique industrielle et énergétique de l\'Union européenne.',
+                details: 'Le texte fixe des paliers intermédiaires contraignants pour la sortie des énergies fossiles et accompagne les industriels via un fonds de transition.',
+                dissonanceNote: 'Écart discours / vote relevé (METHODE) : LR défend la souveraineté énergétique et la décarbonation par le nucléaire, mais a voté Contre la trajectoire globale de -60%.',
+                result: 'Adopté',
+                totals: { pour: 41, contre: 34, abst: 6 },
+                byGroup: [
+                    { group: 'LFI', position: 'Pour' },
+                    { group: 'PS', position: 'Pour' },
+                    { group: 'Écologistes', position: 'Pour' },
+                    { group: 'Renaissance', position: 'Pour' },
+                    { group: 'LR', position: 'Contre' },
+                    { group: 'RN', position: 'Contre' },
+                    { group: 'Reconquête', position: 'Contre' }
+                ]
+            },
+            {
+                id: 'v3',
+                assembly: 'SENAT',
+                theme: 'Société',
+                date: '07 oct. 2026',
+                sourceUrl: 'https://www.senat.fr/scrutin-public/',
+                sourceLabel: 'Scrutin public Sénat',
+                title: 'Loi sur le renforcement de la sécurité locale et police municipale',
+                summary: 'Élargissement encadré des prérogatives des polices municipales sous contrôle du procureur de la République.',
+                details: 'Porté par la majorité sénatoriale, ce texte permet à certaines communes volontaires de doter leurs agents de nouvelles compétences de constatation d\'infractions.',
+                dissonanceNote: 'Écart discours / vote relevé (METHODE) : une partie des élus du PS plaide pour plus de police de proximité dans les communes mais le groupe a voté Contre le texte.',
+                result: 'Adopté',
+                totals: { pour: 218, contre: 102, abst: 14 },
+                byGroup: [
+                    { group: 'PS', position: 'Contre' },
+                    { group: 'Écologistes', position: 'Contre' },
+                    { group: 'Renaissance', position: 'Pour' },
+                    { group: 'LR', position: 'Pour' },
+                    { group: 'RN', position: 'Pour' }
+                ]
+            }
+        ];
+
+        // Données des élus (avec exemples d'écarts structurés)
+        const REPS_DATA = [
+            {
+                id: 'r8', name: 'Sarah Knafo', initials: 'SK', role: 'Eurodéputée', assembly: 'PE',
+                district: 'Délégation France', group: 'Reconquête', participation: 90, alignment: 98,
+                dissonance: {
+                    type: 'ABSTENTION',
+                    topic: 'Chrétiens d\'Orient',
+                    speech: {
+                        quote: 'Nous devons défendre concrètement les chrétiens d\'Orient.',
+                        date: '12 oct. 2026',
+                        media: 'Intervention publique / Médias',
+                        sourceUrl: 'https://www.europarl.europa.eu/meps/fr/'
+                    },
+                    vote: {
+                        title: 'Résolution européenne sur la protection des chrétiens au Proche-Orient',
+                        date: '14 nov. 2026',
+                        choice: 'Abstention',
+                        sourceUrl: 'https://www.europarl.europa.eu/plenary/fr/votes.html'
+                    },
+                    context: 'Une abstention peut refléter un désaccord sur certaines formulations diplomatiques ou sanctions intégrées au texte global.'
+                },
+                sourceUrl: 'https://www.europarl.europa.eu/meps/fr/',
+                votes: [
+                    { title: 'Protection des chrétiens (Proche-Orient)', choice: 'Abstention', groupChoice: 'Abstention' },
+                    { title: 'Décarbonation -60% (2035)', choice: 'Contre', groupChoice: 'Contre' }
+                ]
+            },
+            {
+                id: 'r1', name: 'Mathilde Panot', initials: 'MP', role: 'Députée', assembly: 'AN',
+                district: 'Val-de-Marne (10e)', group: 'LFI', participation: 94, alignment: 99,
+                sourceUrl: 'https://www.assemblee-nationale.fr/dyn/deputes',
+                votes: [{ title: 'Taxation des superprofits', choice: 'Pour', groupChoice: 'Pour' }]
+            },
+            {
+                id: 'r2', name: 'Rima Hassan', initials: 'RH', role: 'Eurodéputée', assembly: 'PE',
+                district: 'Délégation France', group: 'LFI', participation: 88, alignment: 97,
+                dissonance: {
+                    type: 'ABSTENTION',
+                    topic: 'Protection des minorités',
+                    speech: {
+                        quote: 'Les droits humains et la protection des civils doivent être défendus sans exception au Proche-Orient.',
+                        date: '02 oct. 2026',
+                        media: 'Prise de position publique',
+                        sourceUrl: 'https://www.europarl.europa.eu/meps/fr/'
+                    },
+                    vote: {
+                        title: 'Résolution européenne sur la protection des chrétiens et minorités au Proche-Orient',
+                        date: '14 nov. 2026',
+                        choice: 'Abstention',
+                        sourceUrl: 'https://www.europarl.europa.eu/plenary/fr/votes.html'
+                    },
+                    context: 'Le groupe LFI motive généralement ces abstentions par un désaccord sur l\'équilibre géopolitique des résolutions d\'urgence.'
+                },
+                sourceUrl: 'https://www.europarl.europa.eu/meps/fr/',
+                votes: [{ title: 'Protection des chrétiens (Proche-Orient)', choice: 'Abstention', groupChoice: 'Abstention' }]
+            },
+            {
+                id: 'r6', name: 'Marine Le Pen', initials: 'ML', role: 'Députée', assembly: 'AN',
+                district: 'Pas-de-Calais (11e)', group: 'RN', participation: 86, alignment: 100,
+                dissonance: {
+                    type: 'ABSTENTION',
+                    topic: 'Pouvoir d\'achat & superprofits',
+                    speech: {
+                        quote: 'Il faut rendre aux Français ce que la hausse des prix de l\'énergie leur a pris.',
+                        date: '15 oct. 2026',
+                        media: 'Déclaration Assemblée / Presse',
+                        sourceUrl: 'https://www.assemblee-nationale.fr/dyn/deputes'
+                    },
+                    vote: {
+                        title: 'Amendement de taxation des superprofits énergétiques',
+                        date: '28 oct. 2026',
+                        choice: 'Abstention',
+                        sourceUrl: 'https://www.assemblee-nationale.fr/dyn/17/scrutins'
+                    },
+                    context: 'Le groupe RN privilégie la baisse de la TVA sur l\'énergie plutôt qu\'une contribution exceptionnelle sur les entreprises.'
+                },
+                sourceUrl: 'https://www.assemblee-nationale.fr/dyn/deputes',
+                votes: [{ title: 'Taxation des superprofits', choice: 'Abstention', groupChoice: 'Abstention' }]
+            },
+            {
+                id: 'r10', name: 'François-Xavier Bellamy', initials: 'FB', role: 'Eurodéputé', assembly: 'PE',
+                district: 'Délégation France', group: 'LR', participation: 93, alignment: 98,
+                dissonance: {
+                    type: 'METHODE',
+                    topic: 'Transition énergétique',
+                    speech: {
+                        quote: 'L\'Europe doit rester ambitieuse sur la décarbonation grâce à une énergie pilotable et souveraine.',
+                        date: '05 oct. 2026',
+                        media: 'Intervention plénière / Médias',
+                        sourceUrl: 'https://www.europarl.europa.eu/meps/fr/'
+                    },
+                    vote: {
+                        title: 'Objectif européen de décarbonation -60% d\'ici 2035',
+                        date: '19 oct. 2026',
+                        choice: 'Contre',
+                        sourceUrl: 'https://www.europarl.europa.eu/plenary/fr/votes.html'
+                    },
+                    context: 'La délégation LR estime que le rythme réglementaire imposé pénalise la compétitivité industrielle européenne.'
+                },
+                sourceUrl: 'https://www.europarl.europa.eu/meps/fr/',
+                votes: [{ title: 'Décarbonation -60% (2035)', choice: 'Contre', groupChoice: 'Contre' }]
+            },
+            {
+                id: 'r11', name: 'Raphaël Glucksmann', initials: 'RG', role: 'Eurodéputé', assembly: 'PE',
+                district: 'Délégation France', group: 'PS', participation: 89, alignment: 96,
+                sourceUrl: 'https://www.europarl.europa.eu/meps/fr/',
+                votes: [{ title: 'Décarbonation -60% (2035)', choice: 'Pour', groupChoice: 'Pour' }]
+            },
+            {
+                id: 'r12', name: 'Gérald Darmanin', initials: 'GD', role: 'Député', assembly: 'AN',
+                district: 'Nord (10e)', group: 'Renaissance', participation: 82, alignment: 95,
+                sourceUrl: 'https://www.assemblee-nationale.fr/dyn/deputes',
+                votes: [{ title: 'Taxation des superprofits', choice: 'Contre', groupChoice: 'Contre' }]
+            },
+            {
+                id: 'r13', name: 'Sandrine Rousseau', initials: 'SR', role: 'Députée', assembly: 'AN',
+                district: 'Paris (9e)', group: 'Écologistes', participation: 96, alignment: 98,
+                sourceUrl: 'https://www.assemblee-nationale.fr/dyn/deputes',
+                votes: [{ title: 'Taxation des superprofits', choice: 'Pour', groupChoice: 'Pour' }]
+            }
+        ];
+
+        // Chargement optionnel de data/dissonances.json et data/votes_live.json (GitHub Pages)
+        async function hydrateFromLiveData() {
+            try {
+                const dissRes = await fetch('./data/dissonances.json', { cache: 'no-store' });
+                if (dissRes.ok) {
+                    const diss = await dissRes.json();
+                    if (diss.votes) {
+                        VOTES_DATA.forEach(v => {
+                            if (diss.votes[v.id]) v.dissonanceNote = diss.votes[v.id];
+                        });
+                    }
+                    if (diss.reps) {
+                        REPS_DATA.forEach(r => {
+                            const entry = diss.reps[r.id];
+                            if (Array.isArray(entry) && entry.length) r.dissonance = entry[0];
+                        });
+                    }
+                }
+            } catch (_) {
+                // Mode local / hors ligne : conserve les données embarquées
+            }
+
+            try {
+                const liveRes = await fetch('./data/votes_live.json', { cache: 'no-store' });
+                if (liveRes.ok) {
+                    const live = await liveRes.json();
+                    if (Array.isArray(live.votes) && live.votes.length) {
+                        VOTES_DATA.splice(0, VOTES_DATA.length, ...live.votes);
+                    }
+                    if (Array.isArray(live.reps) && live.reps.length) {
+                        REPS_DATA.splice(0, REPS_DATA.length, ...live.reps);
+                    }
+                }
+            } catch (_) {
+                // Pas encore de votes_live.json
+            }
+
+            const heroCount = document.getElementById('hero-reps-count');
+            if (heroCount) heroCount.textContent = REPS_DATA.length;
+            renderAssemblies();
+            renderVotes();
+            renderReps();
+        }
+
+        function buildHemicycleSVG(groups, total) {
+            const cx = 160, cy = 150, outerR = 125, innerR = 65;
+            let startAngle = Math.PI;
+            let paths = '';
+
+            groups.forEach(g => {
+                const sliceAngle = (g.seats / total) * Math.PI;
+                const endAngle = startAngle - sliceAngle;
+
+                const x1 = cx + outerR * Math.cos(startAngle);
+                const y1 = cy - outerR * Math.sin(startAngle);
+                const x2 = cx + outerR * Math.cos(endAngle);
+                const y2 = cy - outerR * Math.sin(endAngle);
+
+                const x3 = cx + innerR * Math.cos(endAngle);
+                const y3 = cy - innerR * Math.sin(endAngle);
+                const x4 = cx + innerR * Math.cos(startAngle);
+                const y4 = cy - innerR * Math.sin(startAngle);
+
+                const largeArc = sliceAngle > Math.PI ? 1 : 0;
+
+                const d = [
+                    `M ${x1} ${y1}`,
+                    `A ${outerR} ${outerR} 0 ${largeArc} 1 ${x2} ${y2}`,
+                    `L ${x3} ${y3}`,
+                    `A ${innerR} ${innerR} 0 ${largeArc} 0 ${x4} ${y4}`,
+                    'Z'
+                ].join(' ');
+
+                paths += `<path d="${d}" fill="${g.color}" stroke="#ffffff" stroke-width="1.5" class="transition-opacity hover:opacity-80 cursor-pointer"><title>${g.name} : ${g.seats} sièges</title></path>`;
+                startAngle = endAngle;
+            });
+
+            return `
+                <svg viewBox="0 0 320 165" class="w-full h-auto max-w-[320px] mx-auto">
+                    ${paths}
+                    <text x="${cx}" y="${cy - 18}" text-anchor="middle" class="fill-slate-900 font-extrabold text-2xl">${total}</text>
+                    <text x="${cx}" y="${cy - 2}" text-anchor="middle" class="fill-slate-500 font-semibold text-[10px] uppercase tracking-wider">sièges</text>
+                </svg>
+            `;
+        }
+
+        function renderAssemblies() {
+            const container = document.getElementById('assemblies-grid');
+            if (!container) return;
+            container.innerHTML = ASSEMBLIES_DATA.map(a => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col">
+                    <div class="flex items-start justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="text-base font-extrabold text-slate-900">${a.name}</h3>
+                            <a href="${a.sourceUrl}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-[#000091] hover:underline">Source officielle ↗</a>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">${a.total} élus</span>
+                    </div>
+                    ${buildHemicycleSVG(a.groups, a.total)}
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap gap-x-3 gap-y-1.5">
+                        ${a.groups.map(g => `
+                            <div class="flex items-center gap-1.5 text-[11px] font-medium text-slate-700">
+                                <span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${g.color}"></span>
+                                <span>${g.name} <strong>${g.seats}</strong></span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getPositionBadgeClass(pos) {
+            if (pos === 'Pour') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+            if (pos === 'Contre') return 'bg-rose-50 text-rose-700 border-rose-200';
+            return 'bg-slate-100 text-slate-600 border-slate-200';
+        }
+
+        function renderVotes() {
+            const assemblyFilter = document.getElementById('filter-assembly').value;
+            const themeFilter = document.getElementById('filter-theme').value;
+            const onlyDissonance = document.getElementById('filter-vote-dissonance')?.checked;
+            const container = document.getElementById('votes-list');
+            if (!container) return;
+
+            const filtered = VOTES_DATA.filter(v => {
+                const matchA = assemblyFilter === 'ALL' || v.assembly === assemblyFilter;
+                const matchT = themeFilter === 'ALL' || v.theme === themeFilter;
+                const matchD = !onlyDissonance || Boolean(v.dissonanceNote);
+                return matchA && matchT && matchD;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500 text-sm">Aucun scrutin ne correspond à ces filtres.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(v => {
+                const sum = v.totals.pour + v.totals.contre + v.totals.abst;
+                const pPour = Math.round((v.totals.pour / sum) * 100);
+                const pContre = Math.round((v.totals.contre / sum) * 100);
+                const pAbst = 100 - pPour - pContre;
+
+                return `
+                    <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm hover:border-[#000091]/40 transition-colors">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#000091]/10 text-[#000091]">${v.assembly === 'SENAT' ? 'Sénat' : v.assembly}</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">${v.theme}</span>
+                                <span class="text-xs text-slate-400 font-medium">${v.date}</span>
+                            </div>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${v.result === 'Adopté' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                                ${v.result}
+                            </span>
+                        </div>
+
+                        <h3 class="text-lg font-extrabold text-slate-900 mb-1.5">${v.title}</h3>
+                        <p class="text-sm text-slate-600 mb-4">${v.summary}</p>
+
+                        <div class="mb-4">
+                            <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+                                <span class="text-emerald-700">Pour : ${v.totals.pour} (${pPour}%)</span>
+                                <span class="text-slate-500">Abst. : ${v.totals.abst} (${pAbst}%)</span>
+                                <span class="text-rose-700">Contre : ${v.totals.contre} (${pContre}%)</span>
+                            </div>
+                            <div class="w-full h-3 rounded-full overflow-hidden flex bg-slate-100">
+                                <div class="h-full bg-emerald-500 bar-transition" style="width:${pPour}%"></div>
+                                <div class="h-full bg-slate-300 bar-transition" style="width:${pAbst}%"></div>
+                                <div class="h-full bg-rose-500 bar-transition" style="width:${pContre}%"></div>
+                            </div>
+                        </div>
+
+                        ${v.dissonanceNote ? `
+                            <div class="mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2">
+                                <span class="font-bold shrink-0">⚠</span>
+                                <span><strong>Vérification discours / vote :</strong> ${v.dissonanceNote}</span>
+                            </div>
+                        ` : ''}
+
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            ${v.byGroup.map(g => `
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-semibold ${getPositionBadgeClass(g.position)}">
+                                    <span class="w-2 h-2 rounded-full" style="background:${GROUP_COLORS[g.group] || '#64748b'}"></span>
+                                    ${g.group} : ${g.position}
+                                </span>
+                            `).join('')}
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+                            <a href="${v.sourceUrl}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-[#000091] hover:underline">
+                                Vérifier sur : ${v.sourceLabel} ↗
+                            </a>
+                            <button onclick="openVoteModal('${v.id}')" class="px-3.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-[#000091] transition-colors">
+                                Voir le détail du scrutin
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function renderReps() {
+            const q = (document.getElementById('search-rep').value || '').toLowerCase().trim();
+            const groupFilter = document.getElementById('filter-rep-group').value;
+            const assemblyFilter = document.getElementById('filter-rep-assembly').value;
+            const onlyDissonance = document.getElementById('filter-rep-dissonance')?.checked;
+            const container = document.getElementById('reps-grid');
+            const countEl = document.getElementById('reps-count');
+            if (!container) return;
+
+            const filtered = REPS_DATA.filter(r => {
+                const matchQ = r.name.toLowerCase().includes(q) || r.group.toLowerCase().includes(q) || r.district.toLowerCase().includes(q);
+                const matchG = groupFilter === 'ALL' || r.group === groupFilter;
+                const matchA = assemblyFilter === 'ALL' || r.assembly === assemblyFilter;
+                const matchD = !onlyDissonance || Boolean(r.dissonance);
+                return matchQ && matchG && matchA && matchD;
+            });
+
+            if (countEl) {
+                countEl.textContent = `${filtered.length} / ${REPS_DATA.length} élu${filtered.length > 1 ? 's' : ''} affiché${filtered.length > 1 ? 's' : ''}`;
+            }
+
+            container.innerHTML = filtered.map(r => {
+                const color = GROUP_COLORS[r.group] || '#64748b';
+                const dMeta = r.dissonance ? (DISSONANCE_TYPES[r.dissonance.type] || DISSONANCE_TYPES.ABSTENTION) : null;
+                return `
+                    <div onclick="openRepModal('${r.id}')" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-[#000091]/50 hover:shadow-md transition-all cursor-pointer flex flex-col justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <div class="w-12 h-12 rounded-xl text-white font-extrabold flex items-center justify-center shrink-0 shadow-sm" style="background:${color}">
+                                ${r.initials}
+                            </div>
+                            <div class="min-w-0">
+                                <h3 class="text-base font-bold text-slate-900 truncate">${r.name}</h3>
+                                <p class="text-xs text-slate-500 truncate">${r.role} • ${r.district}</p>
+                                <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">
+                                        <span class="w-2 h-2 rounded-full" style="background:${color}"></span>
+                                        ${r.group}
+                                    </span>
+                                    ${dMeta ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${dMeta.badgeClass}">⚠ ${dMeta.label}</span>` : ''}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 pt-3 border-t border-slate-100 text-center">
+                            <div class="bg-slate-50 rounded-lg py-2">
+                                <div class="text-sm font-extrabold text-slate-900">${r.participation}%</div>
+                                <div class="text-[10px] text-slate-500 font-medium">Participation</div>
+                            </div>
+                            <div class="bg-slate-50 rounded-lg py-2">
+                                <div class="text-sm font-extrabold text-[#000091]">${r.alignment}%</div>
+                                <div class="text-[10px] text-slate-500 font-medium">Alignement</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openVoteModal(id) {
+            const v = VOTES_DATA.find(x => x.id === id);
+            if (!v) return;
+            document.getElementById('modal-title').textContent = v.title;
+            document.getElementById('modal-body').innerHTML = `
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <span class="px-2.5 py-0.5 rounded-full font-bold bg-[#000091]/10 text-[#000091]">${v.assembly === 'SENAT' ? 'Sénat' : v.assembly}</span>
+                    <span class="px-2.5 py-0.5 rounded-full font-semibold bg-slate-100 text-slate-600">${v.theme}</span>
+                    <span class="text-slate-400 font-medium">${v.date}</span>
+                </div>
+                <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Enjeu & contexte du texte</h4>
+                    <p class="text-sm text-slate-700 leading-relaxed">${v.details}</p>
+                </div>
+                ${v.dissonanceNote ? `
+                    <div class="bg-amber-50 rounded-xl p-4 border border-amber-200">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-amber-800 mb-1">Écart discours / vote relevé</h4>
+                        <p class="text-sm text-amber-900">${v.dissonanceNote}</p>
+                    </div>
+                ` : ''}
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Position majoritaire par force politique</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        ${v.byGroup.map(g => `
+                            <div class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 bg-white">
+                                <div class="flex items-center gap-2 text-sm font-semibold text-slate-800">
+                                    <span class="w-2.5 h-2.5 rounded-full" style="background:${GROUP_COLORS[g.group] || '#64748b'}"></span>
+                                    ${g.group}
+                                </div>
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${getPositionBadgeClass(g.position)}">${g.position}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                <div class="pt-2">
+                    <a href="${v.sourceUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#000091] text-white text-sm font-semibold hover:bg-blue-900 transition-colors">
+                        Consulter la source officielle (${v.sourceLabel}) ↗
+                    </a>
+                </div>
+            `;
+            const modal = document.getElementById('detail-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function openRepModal(id) {
+            const r = REPS_DATA.find(x => x.id === id);
+            if (!r) return;
+            const d = r.dissonance;
+            const dMeta = d ? (DISSONANCE_TYPES[d.type] || DISSONANCE_TYPES.ABSTENTION) : null;
+
+            document.getElementById('modal-title').textContent = `${r.name} — ${r.group}`;
+            document.getElementById('modal-body').innerHTML = `
+                <div class="text-sm text-slate-600">${r.role} • ${r.district} (${r.assembly === 'SENAT' ? 'Sénat' : r.assembly})</div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-center">
+                        <div class="text-2xl font-extrabold text-slate-900">${r.participation}%</div>
+                        <div class="text-xs text-slate-500 font-medium">Participation</div>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-center">
+                        <div class="text-2xl font-extrabold text-[#000091]">${r.alignment}%</div>
+                        <div class="text-xs text-slate-500 font-medium">Alignement groupe</div>
+                    </div>
+                </div>
+                ${d ? `
+                    <div class="rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-sm">
+                        <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">⚠ Vérification : ${d.topic}</span>
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${dMeta.badgeClass}">${dMeta.label} (${d.type})</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
+                            <div class="p-4 space-y-2">
+                                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Ce qui est dit</div>
+                                <p class="text-sm italic text-slate-800">« ${d.speech.quote} »</p>
+                                <div class="text-[11px] text-slate-500">${d.speech.media} • ${d.speech.date}</div>
+                                <a href="${d.speech.sourceUrl}" target="_blank" rel="noopener noreferrer" class="inline-block text-[11px] font-semibold text-[#000091] hover:underline">Voir le discours ↗</a>
+                            </div>
+                            <div class="p-4 space-y-2">
+                                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Ce qui est voté</div>
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${getPositionBadgeClass(d.vote.choice)}">${d.vote.choice}</span>
+                                    <span class="text-[11px] text-slate-500">${d.vote.date}</span>
+                                </div>
+                                <p class="text-xs text-slate-700 font-medium">${d.vote.title}</p>
+                                <a href="${d.vote.sourceUrl}" target="_blank" rel="noopener noreferrer" class="inline-block text-[11px] font-semibold text-[#000091] hover:underline">Voir le scrutin officiel ↗</a>
+                            </div>
+                        </div>
+                        <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 text-xs text-slate-600">
+                            <strong>Contexte / Explication :</strong> ${d.context}
+                        </div>
+                    </div>
+                ` : ''}
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Derniers votes enregistrés</h4>
+                    <div class="space-y-2">
+                        ${r.votes.map(v => `
+                            <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-white">
+                                <span class="text-sm font-medium text-slate-800">${v.title}</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border shrink-0 ${getPositionBadgeClass(v.choice)}">${v.choice}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                <div class="pt-2">
+                    <a href="${r.sourceUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#000091] text-white text-sm font-semibold hover:bg-blue-900 transition-colors">
+                        Voir la fiche officielle de l'élu ↗
+                    </a>
+                </div>
+            `;
+            const modal = document.getElementById('detail-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('detail-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function closeModalOnBackdrop(e) {
+            if (e.target.id === 'detail-modal') closeModal();
+        }
+
+        function switchTab(tab) {
+            const overview = document.getElementById('view-overview');
+            const reps = document.getElementById('view-reps');
+            const btnOverview = document.getElementById('tab-btn-overview');
+            const btnReps = document.getElementById('tab-btn-reps');
+
+            if (tab === 'overview') {
+                overview.classList.remove('hidden');
+                reps.classList.add('hidden');
+                btnOverview.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-[#000091] shadow-sm';
+                btnReps.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+            } else {
+                overview.classList.add('hidden');
+                reps.classList.remove('hidden');
+                btnReps.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-[#000091] shadow-sm';
+                btnOverview.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+                renderReps();
+            }
+        }
+
+        window.switchTab = switchTab;
+        window.renderVotes = renderVotes;
+        window.renderReps = renderReps;
+        window.openVoteModal = openVoteModal;
+        window.openRepModal = openRepModal;
+        window.closeModal = closeModal;
+        window.closeModalOnBackdrop = closeModalOnBackdrop;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const heroCount = document.getElementById('hero-reps-count');
+            if (heroCount) heroCount.textContent = REPS_DATA.length;
+            renderAssemblies();
+            renderVotes();
+            renderReps();
+            hydrateFromLiveData();
+        });
+    </script>
+</body>
+</html>
