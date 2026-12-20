@@ -493,6 +493,93 @@
             }
         ];
 
+        // Génération déterministe de 200 élus supplémentaires (AN, Sénat, PE) pour enrichir le répertoire
+        (function seedAdditionalReps() {
+            const assemblies = [
+                { code: 'AN', roleM: 'Député', roleF: 'Députée', sourceUrl: 'https://www.assemblee-nationale.fr/dyn/deputes' },
+                { code: 'SENAT', roleM: 'Sénateur', roleF: 'Sénatrice', sourceUrl: 'https://www.senat.fr/senateurs/' },
+                { code: 'PE', roleM: 'Eurodéputé', roleF: 'Eurodéputée', sourceUrl: 'https://www.europarl.europa.eu/meps/fr/' }
+            ];
+            const groups = ['LFI', 'PS', 'Écologistes', 'Renaissance', 'LR', 'RN', 'Reconquête'];
+            const firstNamesF = ['Camille', 'Amélie', 'Chloé', 'Élodie', 'Nadia', 'Valérie', 'Sophie', 'Céline', 'Inès', 'Marion'];
+            const firstNamesM = ['Thomas', 'Julien', 'Nicolas', 'Baptiste', 'Antoine', 'Sébastien', 'Laurent', 'Olivier', 'Maxime', 'Hugo'];
+            const lastNames = [
+                'Martin', 'Bernard', 'Thomas', 'Petit', 'Robert', 'Richard', 'Durand', 'Dubois', 'Moreau', 'Laurent',
+                'Simon', 'Michel', 'Lefebvre', 'Leroy', 'Roux', 'David', 'Bertrand', 'Morel', 'Fournier', 'Girard',
+                'Bonnet', 'Dupont', 'Lambert', 'Fontaine', 'Rousseau', 'Vincent', 'Muller', 'Lefevre', 'Faure', 'Andre'
+            ];
+            const districts = [
+                'Paris (1e)', 'Nord (3e)', 'Bouches-du-Rhône (4e)', 'Rhône (2e)', 'Gironde (6e)',
+                'Haute-Garonne (1e)', 'Loire-Atlantique (5e)', 'Ille-et-Vilaine (2e)', 'Bas-Rhin (3e)', 'Délégation France'
+            ];
+            const voteTitles = [
+                'Taxation des superprofits',
+                'Décarbonation -60% (2035)',
+                'Sécurité locale & police municipale',
+                'Protection des chrétiens (Proche-Orient)'
+            ];
+            const choices = ['Pour', 'Contre', 'Abstention'];
+
+            for (let i = 1; i <= 200; i++) {
+                const isFemale = i % 2 === 0;
+                const firstName = isFemale
+                    ? firstNamesF[(i * 3) % firstNamesF.length]
+                    : firstNamesM[(i * 5) % firstNamesM.length];
+                const lastName = lastNames[(i * 7) % lastNames.length];
+                const fullName = `${firstName} ${lastName} #${i}`;
+                const initials = `${firstName[0]}${lastName[0]}`.toUpperCase();
+
+                const asm = assemblies[i % assemblies.length];
+                const group = groups[(i * 3) % groups.length];
+                const district = asm.code === 'PE' ? 'Délégation France' : districts[i % (districts.length - 1)];
+                const participation = 68 + ((i * 7) % 30);
+                const alignment = 74 + ((i * 11) % 26);
+
+                const vTitle = voteTitles[i % voteTitles.length];
+                const choice = choices[(i * 3) % choices.length];
+                const groupChoice = choices[(i * 3 + (i % 9 === 0 ? 1 : 0)) % choices.length];
+
+                const rep = {
+                    id: `r_extra_${i}`,
+                    name: fullName,
+                    initials,
+                    role: isFemale ? asm.roleF : asm.roleM,
+                    assembly: asm.code,
+                    district,
+                    group,
+                    participation,
+                    alignment,
+                    sourceUrl: asm.sourceUrl,
+                    votes: [{ title: vTitle, choice, groupChoice }]
+                };
+
+                // Ajout d'un écart structuré sur 1 élu sur 12 pour tester les filtres
+                if (i % 12 === 0) {
+                    const types = ['ABSTENTION', 'METHODE', 'DIRECT', 'REVIREMENT'];
+                    const dType = types[(i / 12) % types.length];
+                    rep.dissonance = {
+                        type: dType,
+                        topic: vTitle,
+                        speech: {
+                            quote: 'Nos engagements publics doivent se refléter dans chaque scrutin.',
+                            date: '10 oct. 2026',
+                            media: 'Déclaration publique',
+                            sourceUrl: asm.sourceUrl
+                        },
+                        vote: {
+                            title: vTitle,
+                            date: '28 oct. 2026',
+                            choice,
+                            sourceUrl: asm.sourceUrl
+                        },
+                        context: 'Fiche de démonstration générée pour tester la typologie et les filtres d’écarts.'
+                    };
+                }
+
+                REPS_DATA.push(rep);
+            }
+        })();
+
         // Chargement optionnel de data/dissonances.json et data/votes_live.json (GitHub Pages)
         async function hydrateFromLiveData() {
             try {
