@@ -1,0 +1,102 @@
+{
+"votes": {
+"v6": "Écart discours / vote relevé (ABSTENTION) : Sarah Knafo (Reconquête), qui affirme défendre les chrétiens d'Orient dans ses interventions publiques, a voté Abstention sur cette résolution.",
+"v1": "Écart discours / vote relevé (ABSTENTION) : le RN, qui met régulièrement en avant le pouvoir d'achat et la lutte contre la vie chère, s'est abstenu sur cet amendement fiscal.",
+"v2": "Écart discours / vote relevé (METHODE) : LR défend la souveraineté énergétique et la décarbonation par le nucléaire, mais a voté Contre la trajectoire globale de -60%.",
+"v3": "Écart discours / vote relevé (METHODE) : une partie des élus du PS plaide pour plus de police de proximité dans les communes mais le groupe a voté Contre le texte."
+},
+"reps": {
+"r8": [
+{
+"id": "d_knafo_chretiens_2026",
+"type": "ABSTENTION",
+"severity": "majeur",
+"topic": "Chrétiens d'Orient",
+"speech": {
+"quote": "Nous devons défendre concrètement les chrétiens d'Orient.",
+"date": "2026-10-12",
+"media": "Intervention publique / Médias",
+"sourceUrl": "https://www.europarl.europa.eu/meps/fr/"
+},
+"vote": {
+"voteId": "v6",
+"title": "Résolution sur la protection des chrétiens et minorités au Proche-Orient",
+"date": "2026-11-14",
+"choice": "Abstention",
+"sourceUrl": "https://www.europarl.europa.eu/plenary/fr/votes.html"
+},
+"context": "Une abstention peut refléter un désaccord sur certaines formulations diplomatiques ou sanctions intégrées au texte global.",
+"status": "verifie"
+}
+],
+"r2": [
+{
+"id": "d_hassan_minorites_2026",
+"type": "ABSTENTION",
+"severity": "modere",
+"topic": "Protection des minorités",
+"speech": {
+"quote": "Les droits humains et la protection des civils doivent être défendus sans exception au Proche-Orient.",
+"date": "2026-10-02",
+"media": "Prise de position publique",
+"sourceUrl": "https://www.europarl.europa.eu/meps/fr/"
+},
+"vote": {
+"voteId": "v6",
+"title": "Résolution sur la protection des chrétiens et minorités au Proche-Orient",
+"date": "2026-11-14",
+"choice": "Abstention",
+"sourceUrl": "https://www.europarl.europa.eu/plenary/fr/votes.html"
+},
+"context": "Le groupe LFI motive généralement ces abstentions par un désaccord sur l'équilibre géopolitique des résolutions d'urgence.",
+"status": "verifie"
+}
+],
+"r6": [
+{
+"id": "d_lepen_superprofits_2026",
+"type": "ABSTENTION",
+"severity": "modere",
+"topic": "Pouvoir d'achat & superprofits",
+"speech": {
+"quote": "Il faut rendre aux Français ce que la hausse des prix de l'énergie leur a pris.",
+"date": "2026-10-15",
+"media": "Déclaration Assemblée / Presse",
+"sourceUrl": "https://www.assemblee-nationale.fr/dyn/deputes"
+},
+"vote": {
+"voteId": "v1",
+"title": "Taxation des superprofits et contribution exceptionnelle",
+"date": "2026-10-28",
+"choice": "Abstention",
+"sourceUrl": "https://www.assemblee-nationale.fr/dyn/17/scrutins"
+},
+"context": "Le groupe RN privilégie la baisse de la TVA sur l'énergie plutôt qu'une contribution exceptionnelle sur les entreprises.",
+"status": "verifie"
+}
+],
+"r10": [
+{
+"id": "d_bellamy_decarbonation_2026",
+"type": "METHODE",
+"severity": "modere",
+"topic": "Transition énergétique",
+"speech": {
+"quote": "L'Europe doit rester ambitieuse sur la décarbonation grâce à une énergie pilotable et souveraine.",
+"date": "2026-10-05",
+"media": "Intervention plénière / Médias",
+"sourceUrl": "https://www.europarl.europa.eu/meps/fr/"
+},
+"vote": {
+"voteId": "v2",
+"title": "Objectif européen de décarbonation -60% d'ici 2035",
+"date": "2026-10-19",
+"choice": "Contre",
+"sourceUrl": "https://www.europarl.europa.eu/plenary/fr/votes.html"
+},
+"context": "La délégation LR estime que le rythme réglementaire imposé pénalise la compétitivité industrielle européenne.",
+"status": "verifie"
+}
+]
+}
+}
