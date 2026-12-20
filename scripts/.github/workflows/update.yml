@@ -1,0 +1,36 @@
+name: Update Pourquoi tu votes Open Data
+
+on:
+schedule:
+- cron: "0 4 * * *"
+workflow_dispatch:
+
+permissions:
+contents: write
+
+jobs:
+update-data:
+runs-on: ubuntu-latest
+steps:
+- name: Checkout dépôt
+uses: actions/checkout@v4
+
+  - name: Installer Python
+    uses: actions/setup-python@v5
+    with:
+      python-version: "3.12"
+
+  - name: Exécuter le script de mise à jour
+    run: python scripts/update_votes.py
+
+  - name: Commit et push si changements
+    run: |
+      git config user.name "pourquoi-tu-votes-bot"
+      git config user.email "bot@users.noreply.github.com"
+      git add data/votes_live.json
+      if git diff --staged --quiet; then
+        echo "Aucun changement détecté."
+      else
+        git commit -m "chore: mise à jour automatique des votes"
+        git push
+      fi
